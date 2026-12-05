@@ -20,6 +20,13 @@ source "../DAFC-materials/activate.sh"
 uv sync --locked
 ```
 
+A full restore downloads about 8.75 GiB, including the archive parts,
+manifest, and two pinned weights from the LightGlue release. It retains the
+downloads and unpacked objects as well as the restored files. Allow at least
+35 GiB of free space for their contents, plus additional space for filesystem
+overhead and the reconstructed Git history. To use a different volume, place
+the restoration root on that volume.
+
 Downloads require no GitHub account. The verifier checks file paths, sizes,
 SHA-256 identities, permissions, links and declared source-history references.
 Repeated restoration reuses verified files. Modified files, damaged parts or
@@ -28,7 +35,7 @@ downloaded and verified parts.
 
 ## Publication scope
 
-The archive contains 185,399 file entries. Published research records retain
+The archive contains 183,877 regular files. Published research records retain
 task inputs, parsed actions or outcomes, numerical measurements, failures and
 model-call accounting. Recorded prompt bodies, model replies, reasoning text,
 internal manuscript reviews and machine-control records are excluded.
@@ -73,5 +80,4 @@ uv run --no-sync dafc reproduce --raw-root "$DAFC_DATA_DIR/android-atomic-origin
 
 The existing directory and option names are retained for compatibility.
 `raw_manifest.json` binds the public attempt files and records prior identities
-for edited files. Images retain their original SHA-256 values. The two pinned
-LightGlue/SuperPoint weights are downloaded from the official upstream release.
+for edited files. Images retain their original SHA-256 values.

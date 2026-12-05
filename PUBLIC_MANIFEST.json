@@ -633,8 +633,8 @@
     },
     {
       "path": "src/dafc/run_state.py",
-      "sha256": "e72f6bc1ccda112000a6a3226a83ee411fbf68c3483426dbb8676f1447aa7a0c",
-      "bytes": 3914
+      "sha256": "820f18ecceff88e20fb03ce3303119b6c23f34c0ec8e89b1a78aa6eaa5b25b84",
+      "bytes": 4346
     },
     {
       "path": "src/dafc/storage.py",
@@ -748,8 +748,8 @@
     },
     {
       "path": "tests/test_configured_runs.py",
-      "sha256": "c334c4b2339f48614b617110246916e490a7d990562304625e2fdc637277b558",
-      "bytes": 6556
+      "sha256": "ca6549e452e071d3b1b8621cc16845e751ec5758b9dc9f32d1a68610787d0989",
+      "bytes": 7965
     },
     {
       "path": "tests/test_episode_phases.py",

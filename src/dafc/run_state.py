@@ -53,10 +53,18 @@ def check_resume(config: RunConfig, binding: dict[str, Any]) -> dict[str, Any] |
         )
     if not manifest.is_file():
         raise ValueError("Resume manifest missing; cannot claim existing output")
-    previous = json.loads(manifest.read_text())
+    try:
+        previous = json.loads(manifest.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise ValueError(f"Resume manifest {manifest} is not valid UTF-8 JSON: {exc}") from exc
+    if not isinstance(previous, dict):
+        raise ValueError(f"Resume manifest {manifest} must be a JSON object")
+    status = previous.get("status")
+    if status not in ("running", "interrupted", "completed"):
+        raise ValueError(f"Resume manifest {manifest} has an invalid status")
     if previous.get("binding") != binding:
         raise ValueError("Resume source/input/config/service mismatch; use a new run_id")
-    if previous.get("status") == "completed":
+    if status == "completed":
         result = config.output / "result.json"
         if not result.is_file() or sha256_file(result) != previous.get("result_sha256"):
             raise ValueError("Completed run result checksum mismatch")

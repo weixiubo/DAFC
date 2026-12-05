@@ -52,6 +52,39 @@ def test_routing_and_completed_resume_bind_results(configured, monkeypatch, tmp_
         execute(resumed)
 
 
+@pytest.mark.parametrize("encoded", ["null", "[]", "{"])
+def test_cli_resume_rejects_malformed_manifest_without_changing_artifacts(configured, capsys, encoded):
+    path, payload = configured
+    cfg = load_config(path)
+    execute(cfg)
+    manifest = cfg.output / "run.json"
+    manifest.write_text(encoded)
+    result = (cfg.output / "result.json").read_bytes()
+    path.write_text(yaml.safe_dump({**payload, "resume": True}))
+
+    assert main(["run", "--config", str(path)]) == 2
+    error = json.loads(capsys.readouterr().out)
+    assert "Resume manifest" in error["message"]
+    assert str(manifest) in error["message"]
+    assert manifest.read_text() == encoded
+    assert (cfg.output / "result.json").read_bytes() == result
+
+
+@pytest.mark.parametrize("status", [None, "complete", ["interrupted"]])
+def test_atomic_recovery_rejects_invalid_manifest_status(configured, status):
+    cfg = replace(load_config(configured[0]), workflow="android-atomic", resume=True)
+    binding = {"test": "same binding"}
+    cfg.output.mkdir(parents=True)
+    manifest = cfg.output / "run.json"
+    encoded = json.dumps({"binding": binding, "status": status})
+    manifest.write_text(encoded)
+
+    with pytest.raises(ValueError, match="Resume manifest.*invalid status"):
+        with own_run(cfg, binding):
+            pytest.fail("Invalid metadata must not start a live run")
+    assert manifest.read_text() == encoded
+
+
 def test_resume_rejects_changed_input_and_configuration(configured):
     path, _ = configured
     cfg = load_config(path)
